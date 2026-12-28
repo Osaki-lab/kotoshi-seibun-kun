@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ことし成分表くん</title>
+<meta name="description" content="今年の出来事を入れると、自分の1年が、お菓子の袋のうらにあるような「成分表」になるアプリ">
+<style>
+:root{--bag:#f6c51c;--bag2:#e0a800;--ink:#1f1b16;--soft:#5d564c;--edge:#c9c2b4;--paper:#fff;--red:#c8321f}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+.nb{display:inline-block}
+body{margin:0;background:var(--bag);color:var(--ink);line-height:1.7;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:20px 16px 28px}
+h1{margin:0;font-size:1.9rem;line-height:1.3;font-weight:800}
+h2{margin:0 0 8px;font-size:1.2rem;line-height:1.5;text-wrap:balance}
+p{margin:0 0 8px;text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer;min-height:46px}
+:focus-visible{outline:3px solid #0b63c4;outline-offset:2px}
+#bag{display:block;width:min(100%,330px);height:auto;margin:6px auto 10px}
+.g{transform-box:fill-box}
+.g.new{animation:drop .5s cubic-bezier(.5,0,.8,1.3)}
+@keyframes drop{from{transform:translateY(-130px)}}
+section{background:var(--paper);border:2px solid var(--ink);padding:16px 14px;margin-bottom:16px}
+label,.lb{display:block;font-weight:bold;margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+.note{font-size:.86rem;color:var(--soft)}
+input,select{width:100%;min-height:46px;font:inherit;font-size:1rem;color:inherit;background:#fff;border:2px solid var(--edge);border-radius:4px;padding:9px 10px}
+.hintrow{display:flex;gap:10px;align-items:center;margin-top:4px}
+.hintrow span{flex:1;font-size:.92rem;color:var(--soft)}
+.hintrow button,.sub{border:2px solid var(--ink);background:#fff;border-radius:4px;font-weight:bold;padding:6px 12px}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.chips button{border:2px solid var(--edge);background:#fff;border-radius:4px;font-weight:bold;padding:7px 2px;line-height:1.4;overflow-wrap:anywhere}
+.chips button.on{border-color:var(--ink)}
+.dots{display:flex;gap:4px;justify-content:center;margin-top:4px}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--c)}
+.dots i.f{background:var(--c)}
+.main{display:block;width:100%;border:0;border-radius:4px;background:var(--ink);color:#fff;font-weight:bold;padding:12px;margin-top:14px}
+.link{background:none;border:0;text-decoration:underline;color:var(--soft);padding:6px 0}
+.item{border-top:1px solid var(--edge);padding:8px 0;display:flex;gap:6px;align-items:center}
+.item div{flex:1;min-width:0;overflow-wrap:anywhere}
+.item small{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
+.item small i{width:11px;height:11px;border-radius:50%}
+.item button{border:0;background:none;min-width:46px;color:var(--soft);text-decoration:underline}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two label{margin-top:0}
+#label{display:block;width:100%;height:auto;margin-top:14px}
+.two+label{margin-top:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.acts .main{margin:0}
+details{border-top:2px solid var(--ink);padding:4px 0}
+summary{cursor:pointer;font-weight:bold;padding:9px 0}
+footer{text-align:center;font-size:.86rem;margin-top:20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:bold;padding:8px 18px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>ことし成分表くん</h1>
+<p><span class="nb">あなたの1年、</span><span class="nb">何でできていた？</span></p>
+<svg id="bag" viewBox="0 0 330 300" role="img" aria-labelledby="bt"><title id="bt">出来事の粒がたまっていく、お菓子の袋の絵</title>
+<path d="M30 34 42 22 54 34 66 22 78 34 90 22 102 34 114 22 126 34 138 22 150 34 162 22 174 34 186 22 198 34 210 22 222 34 234 22 246 34 258 22 270 34 282 22 294 34 300 28V58Q290 160 304 276 306 290 292 290H38Q24 290 26 276 40 160 30 58z" fill="#fff" stroke="#1f1b16" stroke-width="4" stroke-linejoin="round"/>
+<path d="M31 50H299" stroke="#1f1b16" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="53" y="64" width="224" height="146" rx="10" fill="#fdf3cf" stroke="#1f1b16" stroke-width="3"/>
+<g id="grains"></g>
+<text id="empty" x="165" y="143" text-anchor="middle" font-size="16" fill="#5d564c">まだ、からっぽ</text>
+<circle cx="138" cy="240" r="6" fill="#1f1b16"/><circle cx="192" cy="240" r="6" fill="#1f1b16"/>
+<path id="mouth" d="M152 252Q165 264 178 252" fill="none" stroke="#1f1b16" stroke-width="4" stroke-linecap="round"/>
+<circle cx="118" cy="254" r="8" fill="#f7a48b"/><circle cx="212" cy="254" r="8" fill="#f7a48b"/>
+</svg>
+
+<section>
+<h2 id="fh">今年の出来事を入れる</h2>
+<label for="ev">どんなことがあった？</label>
+<input id="ev" maxlength="30" autocomplete="off">
+<div class="hintrow"><span id="hint"></span><button id="nexth">べつの質問</button></div>
+<p class="lb">何が入っていた？</p>
+<p class="note">おすたびに1粒ずつふえるよ（3粒まで。もう1回で0にもどる）</p>
+<div class="chips" id="chips"></div>
+<label for="cu">9つめの成分の名前 <span class="note nb">自分で決められるよ</span></label>
+<input id="cu" maxlength="6" autocomplete="off" placeholder="例：音楽">
+<button class="main" id="add">袋に入れる</button>
+<button class="link" id="sample">見本を入れてみる</button>
+</section>
+
+<section id="listsec" hidden><h2 id="lh"></h2><div id="list"></div><button class="link" id="clear">全部消す</button></section>
+
+<section id="out" hidden>
+<h2>成分表ができた</h2>
+<div class="two"><div><label for="nm">ニックネーム</label><input id="nm" maxlength="10" autocomplete="off" placeholder="わたし"></div>
+<div><label for="yr">年</label><select id="yr"></select></div></div>
+<label for="nx">来年、ふやしたい成分</label><select id="nx"></select>
+<img id="label" alt="">
+<div class="acts"><button class="main" id="save">画像で保存</button><button class="sub" id="cp">文字でコピー</button></div>
+</section>
+
+<details><summary>ほんものの表示とくらべてみよう</summary>
+<p>お菓子の袋のうらを見てみよう。「原材料名」は、使った重さの多い順に書くきまりです。この成分表も、粒の多い出来事から順にならべています。</p>
+<p>「配合がいちばん近いもの」は、多い順の割合を、空気や10円玉など10種類とくらべて選んでいます。割合はおよその値で、気体は体積、ほかは重さの割合です。</p>
+</details>
+<details><summary>先生・おうちの方へ</summary>
+<p>年末のふり返りや、3学期はじめの自己紹介に使えます。割合は、本人が入れた粒の数を計算しただけで、性格や1年のよしあしを診断するものではありません。</p>
+<p>入力したことは、この端末のブラウザの中だけに残ります。本名や学校名は書かずに使ってください。</p>
+</details>
+<footer>© 2026 理科室にいるけど</footer>
+</main>
+<div id="toast" role="status"></div>
+<script>
+const $=i=>document.getElementById(i),KEY="kotoshi-seibun-v1";
+const C=[["笑い","#f28c1e","ときどき開けて、だれかと分けてください"],["発見","#1f7fd0","明るいところで、何度も見返してください"],["ねばり","#8a5a2b","そのままで長もちします"],["出会い","#e0457b","ひとりでしまいこまず、連絡をとりあってください"],["どきどき","#c8281e","ふたを開けるときは、深呼吸してください"],["のんびり","#4aa345","日なたに置いて、ゆっくり味わってください"],["なみだ","#74c3ea","むりに開けず、やわらかい布で包んでください"],["もやもや","#8d8a99","風通しのよいところに置いてください"],["そのほか","#7a4fc0","自分だけの場所に、大切にしまってください"]];
+const Q=["今年はじめて行った場所は？","春に、新しく始まったことは？","夏に、いちばん暑かった思い出は？","秋に、おいしかったものは？","冬のはじめに、うれしかったことは？","何度も練習したことは？","失敗したけど、今は話せることは？","だれかに「ありがとう」と言った日は？","思わず写真をとったものは？","今年いちばん笑った日は？","びっくりしたニュースは？","去年の自分が知らなかったことは？"];
+// 名前, 成分の説明, 多い順の割合(%)
+const R=[["空気","ちっ素78%・酸素21%・そのほか1%",[78,21,1]],["10円玉","銅95%・亜鉛とスズ5%",[95,5]],["100円玉","銅75%・ニッケル25%",[75,25]],["5円玉","銅およそ65%・亜鉛およそ35%",[65,35]],["太陽","水素74%・ヘリウム25%・そのほか1%",[74,25,1]],["人の体","酸素65%・炭素18%・水素10%・ちっ素3%・そのほか4%",[65,18,10,4,3]],["地球の地殻","酸素46%・ケイ素28%・アルミニウム8%・鉄6%・そのほか12%",[46,28,12,8,6]],["ステンレスのスプーン","鉄74%・クロム18%・ニッケル8%",[74,18,8]],["海の水の塩分","塩化ナトリウム78%・塩化マグネシウム10%・そのほか12%",[78,10,6,4,2]],["純金","ほぼ金だけ",[100]]];
+const now=new Date(),Y0=now.getMonth()<2?now.getFullYear()-1:now.getFullYear();
+const blank=()=>({ev:[],nm:"",yr:Y0,nx:5,cu:""});
+let S=blank();try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.ev))S={...blank(),...o}}catch{}
+let d=Array(9).fill(0),prev=0,qi=Math.floor(Math.random()*Q.length);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const nameOf=i=>i===8?(S.cu.trim()||"そのほか"):C[i][0];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const days=y=>new Date(y,1,29).getMonth()===1?366:365;
+// 合計がちょうど100になるように割合を出す（最大剰余法）
+function pct(){
+ const t=C.map((_,i)=>sum(S.ev.map(e=>e.g[i]))),n=sum(t);if(!n)return[];
+ const r=t.map((v,i)=>({i,v,p:Math.floor(v*100/n),m:v*100%n}));
+ let left=100-sum(r.map(x=>x.p));
+ [...r].sort((a,b)=>b.m-a.m||b.v-a.v).slice(0,left).forEach(x=>x.p++);
+ return r.filter(x=>x.v).sort((a,b)=>b.v-a.v||a.i-b.i);
+}
+function near(ps){let best,bd=1e9;for(const r of R){let s=0;for(let i=0;i<Math.max(ps.length,r[2].length);i++)s+=Math.abs((ps[i]||0)-(r[2][i]||0));if(s<bd){bd=s;best=r}}return best}
+function info(){
+ const p=pct(),ev=S.ev.map((e,i)=>({t:e.t,w:sum(e.g),i})).sort((a,b)=>b.w-a.w||a.i-b.i),b=p.filter(x=>x.i===6||x.i===7).map(x=>nameOf(x.i));
+ const nm=S.nm.trim()||"わたし";
+ return{p,nm,title:`${nm}の${S.yr}年`,rows:[["名称","1年の思い出"],["原材料名",ev.map(e=>e.t).join("、")+(b.length?`、（一部に${b.join("・")}を含む）`:"")],["内容量",`${days(S.yr)}日`],["賞味期限","なし（時間がたつと味が深まります）"],["保存方法",C[p[0].i][2]],["製造者",nm]],near:near(p.map(x=>x.p)),next:nameOf(S.nx)};
+}
+function wrap(x,t,w){const o=[];let l="";for(const c of t){if(l&&x.measureText(l+c).width>w&&!"、。）・」%ー".includes(c)){o.push(l);l=""}l+=c}if(l)o.push(l);return o}
+function paint(){
+ const I=info(),W=1000,P=50,F='"Hiragino Sans","Noto Sans JP",system-ui,sans-serif',cv=document.createElement("canvas");
+ const run=(x,on)=>{
+  let y=P+16;const L=P+34,RR=W-P-34,IW=RR-L;
+  const f=(s,b)=>x.font=`${b?"bold ":""}${s}px ${F}`;
+  const T=(t,a,b,al="left",c="#1f1b16")=>{if(on){x.textAlign=al;x.fillStyle=c;x.fillText(t,a,b)}};
+  const line=(yy,h=3,a=L,b=RR)=>{if(on){x.fillStyle="#1f1b16";x.fillRect(a,yy,b-a,h)}};
+  let s=66;f(s,1);while(x.measureText(I.title).width>IW&&s>34)f(--s,1);
+  y+=76;T(I.title,L,y);y+=54;f(34);T("成分表示",L,y);T(`1年（${days(S.yr)}日）あたり`,RR,y,"right");y+=22;line(y,10);y+=36;
+  let a=L;if(on)I.p.forEach((q,k)=>{const w=k===I.p.length-1?RR-a:IW*q.p/100;x.fillStyle=C[q.i][1];x.fillRect(a,y,w,64);if(k){x.fillStyle="#fff";x.fillRect(a-2,y,4,64)}a+=w});
+  y+=64+18;
+  I.p.forEach((q,k)=>{y+=48;if(on){x.fillStyle=C[q.i][1];x.fillRect(L,y-31,34,34)}f(38,q.v===I.p[0].v);T(nameOf(q.i),L+52,y);T(q.p+"%",RR,y,"right");y+=16;line(y,2)});
+  y+=34;const X=L+196,top=y;line(y);
+  I.rows.forEach(([k,v])=>{f(30);const ls=wrap(x,v,RR-X-34);const y1=y;ls.forEach((t,i)=>T(t,X+18,y1+46+i*42));f(30,1);T(k,L+14,y1+46);y=y1+ls.length*42+24;line(y)});
+  if(on){x.fillStyle="#1f1b16";[L,X,RR-3].forEach(v=>x.fillRect(v,top,3,y-top+3))}
+  y+=60;f(32,1);T(`配合がいちばん近いもの：${I.near[0]}`,L,y);
+  f(28);wrap(x,I.near[1],IW).forEach(t=>{y+=42;T(t,L,y,"left","#5d564c")});
+  y+=60;f(32,1);wrap(x,`来年の配合：「${I.next}」を増量予定`,IW).forEach((t,i)=>{if(i)y+=44;T(t,L,y,"left","#c8321f")});
+  y+=52;f(24);T("ことし成分表くん ／ © 2026 理科室にいるけど",RR,y,"right","#5d564c");
+  return y+34;
+ };
+ const H=run(cv.getContext("2d"),false);cv.width=W;cv.height=H+P;
+ const x=cv.getContext("2d");x.fillStyle="#f6c51c";x.fillRect(0,0,W,cv.height);x.fillStyle="#fff";x.fillRect(P,P,W-2*P,H-P);x.strokeStyle="#1f1b16";x.lineWidth=5;x.strokeRect(P,P,W-2*P,H-P);
+ run(x,true);return cv;
+}
+function text(){const I=info();return`【${I.title} 成分表示】1年（${days(S.yr)}日）あたり\n${I.p.map(q=>`${nameOf(q.i)} ${q.p}%`).join("\n")}\n\n${I.rows.map(r=>r.join("：")).join("\n")}\n\n配合がいちばん近いもの：${I.near[0]}（${I.near[1]}）\n来年の配合：「${I.next}」を増量予定`}
+let cv;
+function label(){const has=S.ev.length>0;$("out").hidden=!has;if(!has)return;cv=paint();$("label").src=cv.toDataURL("image/png");$("label").alt=text()}
+function bag(){
+ const all=[...S.ev.map(e=>e.g),d].flatMap(g=>g.flatMap((n,i)=>Array(n).fill(i))),W=216,H=138,n=all.length;
+ let r=15;const rows=()=>Math.floor((H-2*r)/(r*1.74))+1,cols=()=>Math.floor((W-r)/(2*r));while(r>2&&rows()*cols()<n)r-=.5;
+ const c=cols(),ox=57+(W-(2*r*c+r))/2;
+ $("grains").innerHTML=all.map((k,j)=>{const w=Math.floor(j/c),x=ox+r+(j%c)*2*r+(w%2)*r,y=206-r-w*r*1.74;return`<circle class="g${j>=prev?" new":""}" cx="${x}" cy="${y}" r="${r-.7}" fill="${C[k][1]}"/>`}).join("");
+ prev=n;$("empty").style.display=n?"none":"";$("mouth").setAttribute("d",n?"M150 250Q165 272 180 250":"M154 256H176");
+}
+function chips(){
+ $("chips").innerHTML=C.map((c,i)=>`<button type="button" class="${d[i]?"on":""}" style="--c:${c[1]}" data-i="${i}" aria-label="${esc(nameOf(i))} ${d[i]}粒">${esc(nameOf(i))}<span class="dots">${[1,2,3].map(k=>`<i class="${d[i]>=k?"f":""}"></i>`).join("")}</span></button>`).join("");
+ $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;d[i]=(d[i]+1)%4;chips();bag();$("chips").children[i].focus({preventScroll:true})});
+}
+function nexts(){$("nx").innerHTML=C.map((_,i)=>`<option value="${i}">${esc(nameOf(i))}</option>`).join("");$("nx").value=S.nx}
+function list(){
+ $("listsec").hidden=!S.ev.length;$("lh").textContent=`袋の中の出来事 ${S.ev.length}こ`;
+ $("list").innerHTML=S.ev.map((e,i)=>`<div class="item"><div>${esc(e.t)}<small>${e.g.flatMap((n,k)=>Array(n).fill(`<i style="background:${C[k][1]}"></i>`)).join("")}</small></div><button data-e="${i}" aria-label="「${esc(e.t)}」を直す">直す</button><button data-x="${i}" aria-label="「${esc(e.t)}」を消す">消す</button></div>`).join("");
+ $("list").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{S.ev.splice(+b.dataset.x,1);all()});
+ $("list").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{
+  if($("ev").value.trim()||sum(d)){toast("先に、書きかけを袋に入れてね");return}
+  const e=S.ev.splice(+b.dataset.e,1)[0];d=[...e.g];$("ev").value=e.t;all();$("fh").scrollIntoView({block:"start"});$("ev").focus({preventScroll:true})});
+}
+const hint=()=>$("hint").textContent=Q[qi];
+function all(){save();chips();bag();list();nexts();label()}
+$("nexth").onclick=()=>{qi=(qi+1)%Q.length;hint()};
+$("add").onclick=()=>{
+ const t=$("ev").value.trim();
+ if(!t){toast("出来事を書いてね");$("ev").focus();return}
+ if(!sum(d)){toast("成分を1粒えらんでね");return}
+ if(S.ev.length>=20){toast("20こまで入るよ");return}
+ S.ev.push({t,g:d});d=Array(9).fill(0);$("ev").value="";qi=(qi+1)%Q.length;hint();all();toast("袋に入れたよ");
+};
+$("sample").onclick=()=>{
+ if(S.ev.length&&!confirm("いま入っている出来事を、見本に入れかえますか？"))return;
+ S.ev=[["自転車で海まで行った",[1,2,2,0,1,0,0,0,0]],["発表会でピアノをひいた",[0,0,3,0,3,0,1,0,0]],["友だちとけんかして仲直り",[1,0,0,1,0,0,1,2,0]],["流れ星を3つ見た",[0,2,0,0,1,2,0,0,0]],["となりの席の人と親友になった",[3,0,0,2,0,0,0,0,0]]].map(([t,g])=>({t,g}));all();$("out").scrollIntoView({block:"start"});
+};
+$("clear").onclick=()=>{if(confirm("袋の中の出来事を、全部消しますか？")){S.ev=[];all()}};
+$("cu").value=S.cu;$("cu").oninput=()=>{S.cu=$("cu").value;save();chips();nexts();label()};
+$("nm").value=S.nm;$("nm").oninput=()=>{S.nm=$("nm").value;save();label()};
+$("yr").innerHTML=[...new Set([S.yr,...[1,0,-1,-2,-3].map(k=>Y0+k)])].sort((a,b)=>b-a).map(y=>`<option>${y}</option>`).join("");$("yr").value=S.yr;$("yr").onchange=()=>{S.yr=+$("yr").value;save();label()};
+$("nx").onchange=()=>{S.nx=+$("nx").value;save();label()};
+$("save").onclick=()=>cv.toBlob(async b=>{
+ const f=new File([b],`kotoshi-seibun-${S.yr}.png`,{type:"image/png"});
+ if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch{}return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)});
+$("cp").onclick=()=>{const ng=()=>toast("コピーできませんでした");navigator.clipboard?navigator.clipboard.writeText(text()).then(()=>toast("コピーしたよ"),ng):ng()};
+let tm;function toast(m){$("toast").textContent=m;$("toast").classList.add("on");clearTimeout(tm);tm=setTimeout(()=>$("toast").classList.remove("on"),1700)}
+hint();all();
+</script>
+</body>
+</html>
